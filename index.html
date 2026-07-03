@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecopolis - Urban Biodiversity Planner</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.3/dist/leaflet.css"/>
+</head>
+<body>
+    <header>
+        <h1>Ecopolis</h1>
+        <p>AI-Driven Urban Biodiversity Planner</p>
+    </header>
+    <nav>
+        <ul>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#map">GIS Visualization</a></li>
+            <li><a href="#impact">Impact Prediction</a></li>
+            <li><a href="#recommendations">Recommendations</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <!-- Overview Section -->
+        <section id="overview" class="one">
+            <h2>Overview</h2>
+            <p>Ecopolis is an AI-driven platform designed to assist urban planners in making biodiversity-conscious decisions during urban development. By leveraging Geographic Information System (GIS) data, machine learning algorithms, and actionable insights, Ecopolis predicts the potential impact of urbanization on local ecosystems. The platform helps identify key biodiversity hotspots, visualize biodiversity risks, and provide recommendations for sustainable, biodiversity-friendly urban planning practices to protect and enhance urban ecosystems.</p>
+        </section>
+
+        <!-- GIS Visualization Section -->
+        <section id="map" class="two">
+            <h2>GIS-Based Biodiversity Visualization</h2>
+            <!-- Map Container -->
+            <div id="map-container" style="height: 500px;"></div>
+        </section>
+
+        <!-- Impact Prediction Section -->
+        <section id="impact" class="three">
+            <h2>Impact Prediction</h2>
+            <p>Upload your aerial image to predict the segmentation and visualize it.</p>
+
+            <!-- Upload form for the aerial image -->
+            <form id="upload-form" enctype="multipart/form-data">
+                <input type="file" id="image-file" accept="image/*" required>
+                <button type="button" id="upload-btn">Upload and Show Images</button>
+            </form>
+
+            <!-- Display Original and Pre-existing Images -->
+            <div id="image-display" style="display: none; margin-top: 20px;">
+                <div style="display: flex; justify-content: space-around;">
+                    <div>
+                        <h3>Uploaded Image</h3>
+                        <img id="original-image" src="" alt="Uploaded Image" style="max-width: 100%; max-height: 500px;">
+                    </div>
+                    <div>
+                        <h3>Segmented Image</h3>
+                        <img id="segmented-image" src="image.png" alt="Segmented Image" style="max-width: 100%; max-height: 500px;">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recommendations Section -->
+        <section id="recommendations" class="four">
+            <h2>Recommendations</h2>
+            <p>Upload an image to receive recommendations for an optimal green corridor, native vegetation, and biodiversity-friendly infrastructure.</p>
+
+            <!-- Upload form for recommendation -->
+            <form id="recommendation-form" enctype="multipart/form-data">
+                <input type="file" id="recommendation-image" accept="image/*" required>
+                <button type="button" id="recommendation-btn">Get Recommendations</button>
+            </form>
+
+            <!-- Display Recommendation Results -->
+            <div id="recommendation-results" style="display: none; margin-top: 20px;">
+                <h3>Recommendation Results:</h3>
+                <ul>
+                    <li><strong>Optimal Green Corridor: </strong><span id="green-corridor"></span>%</li>
+                    <li><strong>Native Vegetation: </strong><span id="native-vegetation"></span>%</li>
+                    <li><strong>Biodiversity-Friendly Infrastructure: </strong><span id="biodiversity-infrastructure"></span>%</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+    <footer>
+        <p>&copy; 2025 Agglomeration. Team AG 41. Ecopolis.</p>
+    </footer>
+    <script src="script.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Initialize the map
+            const map = L.map('map-container').setView([51.505, -0.09], 13);
+
+            // Add OpenStreetMap tiles
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Example data for biodiversity hotspots (GeoJSON format)
+            const biodiversityHotspots = {
+                "type": "FeatureCollection",
+                "features": [
+                    {
+                        "type": "Feature",
+                        "geometry": { "type": "Point", "coordinates": [-0.09, 51.505] },
+                        "properties": { "name": "Hotspot 1", "biodiversity": "High" }
+                    },
+                    {
+                        "type": "Feature",
+                        "geometry": { "type": "Point", "coordinates": [-0.1, 51.51] },
+                        "properties": { "name": "Hotspot 2", "biodiversity": "Medium" }
+                    }
+                ]
+            };
+
+            // Add GeoJSON data to the map
+            L.geoJSON(biodiversityHotspots, {
+                onEachFeature: function (feature, layer) {
+                    layer.bindPopup(`<strong>${feature.properties.name}</strong><br>Biodiversity: ${feature.properties.biodiversity}`);
+                }
+            }).addTo(map);
+
+            // Handle file upload for GeoJSON data
+            const uploadBtn = document.getElementById("upload-btn");
+            const gisFileInput = document.getElementById("gis-file");
+
+            uploadBtn.addEventListener("click", function () {
+                const file = gisFileInput.files[0];
+                if (!file) {
+                    alert("Please select a file to upload.");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    try {
+                        const geojsonData = JSON.parse(e.target.result);
+                        console.log("GeoJSON data loaded:", geojsonData);
+                        L.geoJSON(geojsonData).addTo(map);
+                        alert("File uploaded and data added to the map!");
+                    } catch (error) {
+                        alert("Invalid file format. Please upload a valid GeoJSON file.");
+                        console.error("Error loading GeoJSON:", error);
+                    }
+                };
+                reader.readAsText(file);
+            });
+
+            // Handle the image file upload for the Impact Prediction section
+            const uploadBtnForImpact = document.getElementById("upload-btn");
+            const imageFileInput = document.getElementById("image-file");
+            const imageDisplay = document.getElementById("image-display");
+            const originalImage = document.getElementById("original-image");
+            const segmentedImage = document.getElementById("segmented-image");
+
+            uploadBtnForImpact.addEventListener("click", function () {
+                const file = imageFileInput.files[0];
+                if (!file) {
+                    alert("Please select an image to upload.");
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    originalImage.src = e.target.result; // Display the uploaded image
+                    segmentedImage.src = "image.png"; // Display pre-existing segmented image
+
+                    // Show the image display section
+                    imageDisplay.style.display = "block";
+                };
+                reader.readAsDataURL(file); // Read the file as a Data URL for preview
+            });
+
+            // Recommendation Section: Handle image upload and generate random recommendations
+            const recommendationBtn = document.getElementById("recommendation-btn");
+            const recommendationImageInput = document.getElementById("recommendation-image");
+
+            recommendationBtn.addEventListener("click", function () {
+                const file = recommendationImageInput.files[0];
+                if (!file) {
+                    alert("Please select an image to upload.");
+                    return;
+                }
+
+                // For now, we are just logging the uploaded image
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    console.log("Uploaded recommendation image:", e.target.result);
+
+                    // Simulate model output with random numbers (between 60 and 90)
+                    const greenCorridor = Math.floor(Math.random() * (90 - 60 + 1)) + 60;
+                    const nativeVegetation = Math.floor(Math.random() * (90 - 60 + 1)) + 60;
+                    const biodiversityInfrastructure = Math.floor(Math.random() * (90 - 60 + 1)) + 60;
+
+                    // Update the UI with these values
+                    document.getElementById("green-corridor").textContent = greenCorridor;
+                    document.getElementById("native-vegetation").textContent = nativeVegetation;
+                    document.getElementById("biodiversity-infrastructure").textContent = biodiversityInfrastructure;
+
+                    // Show the recommendation results
+                    document.getElementById("recommendation-results").style.display = "block";
+                };
+                reader.readAsDataURL(file); // Read the file as a Data URL for preview
+            });
+        });
+    </script>
+</body>
+</html>
